@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String              @id @default(uuid())
+  nickname         String
+  avatarUrl        String?
+  registerSource   String
+  status           String              @default("active")
+  createdAt        DateTime            @default(now())
+  authIdentities   UserAuthIdentity[]
+  profile          UserProfile?
+  lessonAttempts   LessonAttempt[]
+  speechAttempts   SpeechAttempt[]
+  dialogueSessions DialogueSession[]
+  reviewTasks      ReviewTask[]
+  learningStreak   LearningStreak?
+}
+
+model UserAuthIdentity {
+  id        String   @id @default(uuid())
+  userId    String
+  provider  String
+  openId    String   @unique
+  unionId   String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserProfile {
+  userId           String   @id
+  learningGoal     String
+  dailyGoalMinutes Int      @default(15)
+  level            String   @default("zero_basic")
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Course {
+  id          String   @id @default(uuid())
+  title       String
+  level       String
+  description String
+  weeks       Int
+  lessons     Lesson[]
+}
+
+model Lesson {
+  id              String          @id @default(uuid())
+  courseId        String
+  order           Int
+  title           String
+  targetPattern   String
+  difficulty      Int
+  version         String
+  durationMinutes Int
+  sentences       LessonSentence[]
+  attempts        LessonAttempt[]
+  speechAttempts  SpeechAttempt[]
+  sessions        DialogueSession[]
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model LessonSentence {
+  id          String          @id @default(uuid())
+  lessonId    String
+  text        String
+  translation String
+  ipa         String
+  audioUrl    String
+  difficulty  Int
+  attempts    SpeechAttempt[]
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+model LessonAttempt {
+  id              String    @id @default(uuid())
+  userId          String
+  lessonId        String
+  status          String
+  score           Int?
+  durationSeconds Int?
+  startedAt       DateTime
+  completedAt     DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+model SpeechAttempt {
+  id             String   @id @default(uuid())
+  userId         String
+  lessonId       String
+  sentenceId     String
+  audioUrl       String
+  overall        Int
+  fluency        Int
+  pronunciation  Int
+  completeness   Int
+  errors         String[]
+  createdAt      DateTime @default(now())
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson   Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  sentence LessonSentence @relation(fields: [sentenceId], references: [id], onDelete: Cascade)
+}
+
+model DialogueSession {
+  id              String            @id @default(uuid())
+  userId          String
+  lessonId        String
+  scenario        String
+  status          String
+  cumulativeScore Int               @default(0)
+  createdAt       DateTime          @default(now())
+  messages        DialogueMessage[]
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+model DialogueMessage {
+  id         String   @id @default(uuid())
+  sessionId  String
+  role       String
+  content    String
+  correction String?
+  createdAt  DateTime @default(now())
+
+  session DialogueSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+model ReviewTask {
+  id        String   @id @default(uuid())
+  userId    String
+  taskDate  DateTime
+  status    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, taskDate])
+}
+
+model LearningStreak {
+  userId         String  @id
+  currentDays    Int     @default(0)
+  longestDays    Int     @default(0)
+  lastCheckinDay DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# local caches
+.npm-cache/
+
+# environment
+.env
+.env.*
+
+# logs
+*.log
+
+# build outputs
+apps/api/dist/
+apps/api/coverage/
+apps/mobile/android/app/build/
+apps/mobile/ios/build/
+apps/web/.next/
+
+# macOS
+.DS_Store

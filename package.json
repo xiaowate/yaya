@@ -1,0 +1,17 @@
+{
+  "name": "english-starter-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "英语入门 App monorepo (React Native + NestJS)",
+  "packageManager": "pnpm@10.11.0",
+  "scripts": {
+    "dev:api": "pnpm --filter api start:dev",
+    "dev:mobile": "pnpm --filter mobile start",
+    "dev:web": "pnpm --filter web dev",
+    "build": "pnpm --filter api build",
+    "build:web": "pnpm --filter web build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:web": "pnpm --filter web test"
+  }
+}

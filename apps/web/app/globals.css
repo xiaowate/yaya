@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-500: #1278ff;
+  --brand-600: #0f63d6;
+  --bg: #f5f8fc;
+  --text-900: #1b1f23;
+  --text-600: #5e6570;
+  --font-noto-sans-sc: 'Noto Sans SC';
+  --font-manrope: 'Manrope';
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-noto-sans-sc), sans-serif;
+  background:
+    radial-gradient(circle at 8% 8%, rgba(18, 120, 255, 0.16), transparent 28%),
+    radial-gradient(circle at 92% 0%, rgba(15, 99, 214, 0.12), transparent 26%),
+    var(--bg);
+  color: var(--text-900);
+}
+
+.font-accent {
+  font-family: var(--font-manrope), var(--font-noto-sans-sc), sans-serif;
+}
+
+.section-shell {
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+.panel {
+  border-radius: 1rem;
+  border: 1px solid rgba(18, 120, 255, 0.15);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(6px);
+}
+
+.card-stagger {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fade-up 0.55s ease-out forwards;
+}
+
+.hero-enter {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: hero-enter 0.7s ease-out forwards;
+}
+
+@keyframes hero-enter {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-up {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .section-shell {
+    width: min(1120px, calc(100% - 1.25rem));
+  }
+}
